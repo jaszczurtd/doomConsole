@@ -25,17 +25,15 @@ def json_text(value: Any, *, indent: int = 4) -> str:
 
 
 def whx_upload_task() -> dict[str, Any]:
-    script = "${workspaceFolder}/scripts/upload_whx.py"
     return {
         "label": WHX_TASK_LABEL,
         "detail": "Load and verify doom1.whx with managed picotool; board must be in BOOTSEL mode",
         "type": "process",
-        "command": "python3",
+        "command": "${workspaceFolder}/scripts/upload-whx",
         "windows": {
-            "command": "py",
-            "args": ["-3", script],
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-File", "${workspaceFolder}/scripts/upload-whx.ps1"],
         },
-        "args": [script],
         "presentation": {
             "echo": True,
             "reveal": "always",

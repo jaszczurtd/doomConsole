@@ -82,17 +82,15 @@
       "label": "Project: Upload WHX Payload",
       "detail": "Load and verify doom1.whx with managed picotool; board must be in BOOTSEL mode",
       "type": "process",
-      "command": "python3",
+      "command": "${workspaceFolder}/scripts/upload-whx",
       "windows": {
-        "command": "py",
+        "command": "powershell.exe",
         "args": [
-          "-3",
-          "${workspaceFolder}/scripts/upload_whx.py"
+          "-NoProfile",
+          "-File",
+          "${workspaceFolder}/scripts/upload-whx.ps1"
         ]
       },
-      "args": [
-        "${workspaceFolder}/scripts/upload_whx.py"
-      ],
       "presentation": {
         "echo": true,
         "reveal": "always",

@@ -81,40 +81,40 @@ The firmware reads compressed WHD/WHX data from flash; it cannot use a normal
 WAD directly. The repository includes `doom1.whx`, and converter sources are in
 `src/whd_gen/`. The current `WHD_SUPER_TINY=1` format uses the `IWHX` magic.
 
-Put the 4 MiB target in BOOTSEL mode, then run:
+Build the selected assembly. Put the 4 MiB target in BOOTSEL mode and run the
+uploader.
 
 ```bash
-python3 scripts/upload_whx.py
+scripts/upload-whx
 ```
 
 ```powershell
-py -3 scripts/upload_whx.py
+.\scripts\upload-whx.ps1
 ```
 
-The helper loads at `0x10200000`, verifies the bytes, and reboots only after
-both operations succeed. It reserves the final 8192 bytes of flash for KV:
-`[0x103fe000, 0x10400000)`. This is two separately erasable 4 KiB banks,
-configured by `HAL_RP_FLASH_EEPROM_SIZE`. Payload data must end before them.
+The uploader uses `jh firmware write` to load at `0x10200000`, verify the bytes
+and reboot after both operations succeed. It checks the complete erase sectors
+against the linked firmware and the final 8192 bytes reserved for KV. The
+reservation `[0x103fe000, 0x10400000)` comes from `HAL_RP_FLASH_EEPROM_SIZE`.
 
 Use `--serial <flash-id>` when multiple RP boards are in BOOTSEL. The helper
 passes the selection to load, verify and reboot. Its `--flash-size` check uses
-the declared capacity; it does not detect the board's physical capacity.
+the capacity in the selected build's map, with an optional lower limit.
 
 ```bash
-python3 scripts/upload_whx.py --dry-run
-python3 scripts/upload_whx.py --no-reboot
+scripts/upload-whx --dry-run
+scripts/upload-whx --no-reboot
 ```
 
 `--dry-run` checks the file, tool path and flash bounds without accessing USB.
-`--no-reboot` leaves the board in BOOTSEL. A different image can be passed as
-the positional argument. If you change the firmware's `DOOM_WHD_FLASH_ADDR`,
-also pass the same `--address` or environment variable `DOOM_WHD_FLASH_ADDR`
-to the uploader. It does not evaluate `doom_main_config.h`.
+`--no-reboot` leaves the board in BOOTSEL. Pass another image as the positional
+argument. The address comes from the completed build. `--address` and the
+`DOOM_WHD_FLASH_ADDR` environment variable override it.
 
-The uploader reads the numeric reservation from `hal_project_config.h`.
-A larger compiler override must also be passed as `--reserved-tail-size`;
-values smaller than the header reservation are rejected. Use `--picotool`
-or `--jaszczurhal-root` if managed-tool discovery needs an explicit path.
+The uploader reads the reservation from the completed build. Use
+`--reserved-tail-size` to increase it and `--assembly`, `--variant` or
+`--build-dir` to select the build. Use `--picotool` or `--jaszczurhal-root`
+if managed-tool discovery needs an explicit path.
 
 ## Editor and host checks
 

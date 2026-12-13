@@ -53,9 +53,9 @@ class VscodeProjectTests(unittest.TestCase):
             self.assertTrue(task["windows"].get("command"), task["label"])
 
         whx = next(task for task in tasks if task["label"] == "Project: Upload WHX Payload")
-        self.assertEqual(whx["command"], "python3")
-        self.assertEqual(whx["windows"]["command"], "py")
-        self.assertIn("upload_whx.py", " ".join(whx["windows"]["args"]))
+        self.assertEqual(whx["command"], "${workspaceFolder}/scripts/upload-whx")
+        self.assertEqual(whx["windows"]["command"], "powershell.exe")
+        self.assertIn("${workspaceFolder}/scripts/upload-whx.ps1", whx["windows"]["args"])
 
     def test_settings_and_json_contain_no_machine_local_paths(self) -> None:
         settings = json.loads(

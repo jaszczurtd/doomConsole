@@ -43,6 +43,14 @@
 #define HAL_RP_FLASH_EEPROM_SIZE 8192
 #endif
 
+#ifndef DOOM_FLASH_SIZE_BYTES
+#define DOOM_FLASH_SIZE_BYTES 0x400000
+#endif
+
+#ifndef DOOM_WHD_FLASH_ADDR
+#define DOOM_WHD_FLASH_ADDR 0x10200000
+#endif
+
 // The game plays PWM audio and renders on both cores; the smoke test does not.
 #if !DOOM_BOOT_PROBE_ONLY
 #define HAL_ENABLE_DMA_PWM_AUDIO

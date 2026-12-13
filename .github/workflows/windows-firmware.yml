@@ -48,8 +48,6 @@ jobs:
           $python = '..\JaszczurHAL\.build\windows\venv\Scripts\python.exe'
           & $python -m unittest discover -s tests -p 'test_*.py' -v
           if ($LASTEXITCODE -ne 0) { throw 'doomConsole tooling tests failed.' }
-          & $python scripts/upload_whx.py --dry-run
-          if ($LASTEXITCODE -ne 0) { throw 'Managed picotool dry run failed.' }
 
       - name: Build RP2350 ARM firmware and IntelliSense database
         shell: powershell
@@ -58,6 +56,8 @@ jobs:
           $entry = '..\JaszczurHAL\vscode\entry\jh-vscode.cmd'
           & $entry build --project . --assembly pico2w
           if ($LASTEXITCODE -ne 0) { throw 'RP2350 ARM doomConsole build failed.' }
+          & .\scripts\upload-whx.ps1 --dry-run
+          if ($LASTEXITCODE -ne 0) { throw 'Managed picotool dry run failed.' }
           & $entry refresh-intellisense --project . --assembly pico2w
           if ($LASTEXITCODE -ne 0) { throw 'doomConsole IntelliSense refresh failed.' }
 

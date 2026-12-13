@@ -52,6 +52,7 @@ jobs:
           set -eux
           ../JaszczurHAL/vscode/entry/jh-vscode build \
             --project "$PWD" --assembly pico2w
+          scripts/upload-whx --dry-run
 
       - name: Run host regression tests
         working-directory: workspace/doomConsole

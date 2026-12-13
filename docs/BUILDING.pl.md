@@ -82,41 +82,40 @@ Firmware czyta skompresowane dane WHD/WHX z flash; nie używa bezpośrednio
 zwykłego WAD. Repozytorium zawiera `doom1.whx`, a źródła konwertera są w
 `src/whd_gen/`. Obecny format `WHD_SUPER_TINY=1` używa sygnatury `IWHX`.
 
-Przełącz docelową płytkę z 4 MiB flash w BOOTSEL, a następnie uruchom:
+Zbuduj firmware wybranego montażu. Przełącz docelową płytkę z 4 MiB flash
+w BOOTSEL i uruchom narzędzie.
 
 ```bash
-python3 scripts/upload_whx.py
+scripts/upload-whx
 ```
 
 ```powershell
-py -3 scripts/upload_whx.py
+.\scripts\upload-whx.ps1
 ```
 
-Skrypt wgrywa dane pod `0x10200000`, sprawdza zapisane bajty i restartuje
-płytkę dopiero po powodzeniu obu operacji. Ostatnie 8192 bajty flash pozostawia
-dla KV: `[0x103fe000, 0x10400000)`. Są to dwa niezależnie kasowane banki po
-4 KiB, określone przez `HAL_RP_FLASH_EEPROM_SIZE`. Dane gry muszą kończyć się
-przed tym obszarem.
+Polecenie `jh firmware write` wgrywa dane pod `0x10200000`, weryfikuje zapis
+i restartuje płytkę po powodzeniu obu operacji. Sprawdza całe kasowane sektory
+względem zlinkowanego firmware i rezerwacji KV. Ostatnie 8192 bajty flash
+`[0x103fe000, 0x10400000)` określa `HAL_RP_FLASH_EEPROM_SIZE`.
 
 Jeśli kilka płytek RP działa w BOOTSEL, użyj `--serial <flash-id>`. Skrypt
-przekazuje wybór do wgrywania, weryfikacji i restartu. Kontrola `--flash-size`
-korzysta z zadeklarowanej pojemności; nie odczytuje fizycznej pojemności płytki.
+przekazuje wybór do wgrywania, weryfikacji i restartu. Limit `--flash-size`
+może zmniejszyć pojemność odczytaną z mapy wybranego buildu.
 
 ```bash
-python3 scripts/upload_whx.py --dry-run
-python3 scripts/upload_whx.py --no-reboot
+scripts/upload-whx --dry-run
+scripts/upload-whx --no-reboot
 ```
 
 `--dry-run` sprawdza plik, ścieżkę narzędzia i granice flash bez dostępu do USB.
 `--no-reboot` pozostawia płytkę w BOOTSEL. Inny obraz podaj jako argument
-pozycyjny. Po zmianie `DOOM_WHD_FLASH_ADDR` w firmware przekaż ten sam adres
-przez `--address` albo zmienną środowiskową `DOOM_WHD_FLASH_ADDR` skryptu.
-Skrypt nie analizuje `doom_main_config.h`.
+pozycyjny. Domyślny adres pochodzi z ukończonego buildu. Możesz go nadpisać
+przez `--address` lub zmienną środowiskową `DOOM_WHD_FLASH_ADDR`.
 
-Rezerwację pamięci odczytuje liczbowo z `hal_project_config.h`. Większą wartość
-nadpisaną przy kompilacji przekaż także przez `--reserved-tail-size`;
-wartości mniejsze od rezerwacji w nagłówku są odrzucane. Jeśli wyszukiwanie
-narzędzi wymaga wskazania ścieżki, użyj `--picotool` lub `--jaszczurhal-root`.
+Rezerwacja pochodzi z konfiguracji ukończonego buildu. `--reserved-tail-size`
+pozwala ją zwiększyć. `--assembly`, `--variant` lub `--build-dir` wybierają
+build. Jeśli wyszukiwanie narzędzi wymaga wskazania ścieżki, użyj `--picotool`
+lub `--jaszczurhal-root`.
 
 ## Edytor i testy hostowe
 

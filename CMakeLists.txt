@@ -21,12 +21,16 @@ endif()
 # The Doom build options live in hal_project_config.h; read them through the
 # project configuration the dispatcher evaluated for this target and variant.
 foreach(_option DOOM_BOOT_PROBE_ONLY DOOM_DUAL_CORE_COLUMNS
-        DOOM_RENDER_ASYNC_PLANES DOOM_VIDEO_SYNC_FLUSH DOOM_HIGHRES_SCENE)
+        DOOM_RENDER_ASYNC_PLANES DOOM_VIDEO_SYNC_FLUSH DOOM_HIGHRES_SCENE
+        DOOM_FLASH_SIZE_BYTES DOOM_WHD_FLASH_ADDR HAL_RP_FLASH_EEPROM_SIZE)
     jh_project_value(${_option} ${_option})
 endforeach()
 jh_project_defined(DOOM_TFT_PANEL_IS_ST7796S DOOM_TFT_PANEL_ST7796S)
 set(GENERATED_DIR "${CMAKE_BINARY_DIR}/generated")
 file(MAKE_DIRECTORY "${GENERATED_DIR}")
+
+file(GENERATE OUTPUT "${GENERATED_DIR}/jh_flash_data.json" CONTENT
+    "{\"file\":\"doom1.whx\",\"address\":${DOOM_WHD_FLASH_ADDR},\"flashSize\":${DOOM_FLASH_SIZE_BYTES},\"reservedTailSize\":${HAL_RP_FLASH_EEPROM_SIZE},\"addressEnv\":\"DOOM_WHD_FLASH_ADDR\",\"rebootEnv\":\"DOOM_UPLOAD_REBOOT\"}\n")
 
 set(PACKAGE_NAME "Chocolate Doom")
 set(PACKAGE_TARNAME "chocolate-doom")
@@ -214,8 +218,8 @@ set(DOOM_PORT_DEFINES
     SAVE_COMPRESSED=1
     TEMP_IMMUTABLE_DISABLED=1
     DOOM_FLASH_XIP_BASE=0x10000000
-    DOOM_FLASH_SIZE_BYTES=0x400000
-    DOOM_WHD_FLASH_ADDR=0x10200000
+    DOOM_FLASH_SIZE_BYTES=${DOOM_FLASH_SIZE_BYTES}
+    DOOM_WHD_FLASH_ADDR=${DOOM_WHD_FLASH_ADDR}
     TINY_WAD_ADDR=DOOM_WHD_FLASH_ADDR
     USE_ERASE_FRAME=1
     USE_CONST_MUSIC=1
@@ -294,6 +298,8 @@ target_compile_options(firmware PRIVATE
     "$<$<COMPILE_LANGUAGE:CXX>:${DOOM_PORT_WARNING_FLAGS}>"
 )
 jh_add_rp_pico_firmware(firmware)
+set_property(TARGET firmware APPEND PROPERTY LINK_DEPENDS
+    "${GENERATED_DIR}/jh_flash_data.json")
 target_sources(JaszczurHAL PRIVATE
     "${JH_BOARD_GENERATED_DIR}/jh_link_contract_definition.c")
 target_include_directories(JaszczurHAL PUBLIC "${JH_BOARD_GENERATED_DIR}")
@@ -308,6 +314,9 @@ add_custom_command(TARGET firmware POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             "${CMAKE_CURRENT_BINARY_DIR}/firmware.uf2"
             "${JH_ARTIFACT_DIR}/firmware.uf2"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${GENERATED_DIR}/jh_flash_data.json"
+            "${CMAKE_CURRENT_BINARY_DIR}/jh_flash_data.json"
     VERBATIM
 )
 
